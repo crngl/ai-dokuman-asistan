@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI İnternet Asistanı</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 40px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            background: #eef2ff;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .source {
+            font-size: 13px;
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🌐 AI İnternet Asistanı</h2>
+
+    <textarea id="question" rows="3" placeholder="Her konuda soru sorabilirsin..."></textarea>
+    <button onclick="askQuestion()">Sor</button>
+
+    <div id="result" class="result" style="display:none;"></div>
+</div>
+
+<script>
+async function askQuestion() {
+    const question = document.getElementById("question").value;
+
+    const response = await fetch("/ask", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({question: question})
+    });
+
+    const data = await response.json();
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = "";
+
+    if (data.error) {
+        resultDiv.innerHTML = data.error;
+        return;
+    }
+
+    if (data.answer) {
+        resultDiv.innerHTML += `<p><strong>Cevap:</strong> ${data.answer}</p><hr>`;
+    }
+
+    // İnternet (Wikipedia) kaynağı
+    if (data.source) {
+        resultDiv.innerHTML += `<div class="source">Kaynak: <a href="${data.source}" target="_blank">${data.title || data.source}</a></div>`;
+    }
+}
+</script>
+
+</body>
+</html>
